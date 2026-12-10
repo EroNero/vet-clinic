@@ -1,22 +1,52 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
 
+// Ondalık sayılar ve tarihler bilgisayarın diline göre farklı yorumlanmasın diye
+// (ör. "2,5" / "2.5", Türkçe büyük İ sorunu) sabit (invariant) kültür kullanıyoruz.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Veritabanı: SQLite, bağlantı bilgisi appsettings.json içinde.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<Kullanici>(options => options.SignIn.RequireConfirmedAccount = true)
+// Kimlik (Identity): kullanıcılar + roller.
+builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
+    {
+        // Ödevdeki admin şifresi "sau" olduğu için şifre kurallarını gevşetiyoruz.
+        options.Password.RequiredLength = 3;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.User.RequireUniqueEmail = true;
+    })
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Giriş yapmamış kullanıcı korumalı sayfaya girerse nereye yönlensin?
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Uygulama açılırken veritabanını, rolleri ve admin hesabını hazırla.
+using (var scope = app.Services.CreateScope())
+{
+    await BaslangicVerisi.OlusturAsync(scope.ServiceProvider);
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -24,14 +54,14 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthorization();
+app.UseAuthentication(); // Kim olduğunu belirle (cookie'den)
+app.UseAuthorization();  // Yetkisi var mı kontrol et
 
 app.MapStaticAssets();
 
@@ -39,8 +69,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
-app.MapRazorPages()
-   .WithStaticAssets();
 
 app.Run();
