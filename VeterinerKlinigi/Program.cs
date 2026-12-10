@@ -55,9 +55,11 @@ else
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
+    // https yönlendirmesi sadece yayında. Geliştirmede uygulama http://localhost:5101 üzerinde
+    // çalıştığı için yönlendirilecek https portu yoktur (aksi halde uyarı verir).
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication(); // Kim olduğunu belirle (cookie'den)
