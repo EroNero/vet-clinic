@@ -1,0 +1,36 @@
+@model Veteriner
+@{
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+    var seciliIdler = (int[])ViewBag.SeciliHizmetIdleri;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="AdSoyad" class="form-label"></label>
+    <input asp-for="AdSoyad" class="form-control" />
+    <span asp-validation-for="AdSoyad" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="UzmanlikAlani" class="form-label"></label>
+    <input asp-for="UzmanlikAlani" class="form-control" placeholder="Küçük hayvan, egzotik hayvan, cerrahi..." />
+    <span asp-validation-for="UzmanlikAlani" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Verebildiği Hizmetler</label>
+    @foreach (var h in hizmetler)
+    {
+        <div class="form-check">
+            @* Aynı name'e sahip checkbox'lar controller'a int[] hizmetIdleri olarak gelir *@
+            <input class="form-check-input" type="checkbox" name="hizmetIdleri" value="@h.Id" id="hizmet-@h.Id"
+                   checked="@seciliIdler.Contains(h.Id)" />
+            <label class="form-check-label" for="hizmet-@h.Id">@h.Ad</label>
+        </div>
+    }
+    @if (hizmetler.Count == 0)
+    {
+        <p class="text-muted">Önce hizmet eklemelisiniz.</p>
+    }
+</div>
