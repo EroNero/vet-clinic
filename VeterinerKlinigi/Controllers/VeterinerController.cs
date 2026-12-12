@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
@@ -8,7 +9,7 @@ namespace VeterinerKlinigi.Controllers;
 
 // Veteriner hekim CRUD. Sadece Admin.
 [Authorize(Roles = Roller.Admin)]
-public class VeterinerController(ApplicationDbContext db) : Controller
+public class VeterinerController(ApplicationDbContext db, UserManager<Kullanici> userManager) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -26,10 +27,48 @@ public class VeterinerController(ApplicationDbContext db) : Controller
         var veteriner = await db.Veterinerler
             .Include(v => v.Hizmetler)
             .Include(v => v.Musaitlikler)
+            .Include(v => v.Kullanici)
             .FirstOrDefaultAsync(v => v.Id == id);
         if (veteriner == null)
             return NotFound();
         return View(veteriner);
+    }
+
+    // Hekim için giriş hesabı açar (Veteriner rolüyle), böylece hekim
+    // kendi randevularını görüp onaylayabilir.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> HesapOlustur(int id, string email, string sifre)
+    {
+        var veteriner = await db.Veterinerler.FindAsync(id);
+        if (veteriner == null)
+            return NotFound();
+
+        if (veteriner.KullaniciId != null)
+        {
+            TempData["Hata"] = "Bu hekimin zaten bir hesabı var.";
+            return RedirectToAction(nameof(Detay), new { id });
+        }
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(sifre))
+        {
+            TempData["Hata"] = "E-posta ve şifre zorunludur.";
+            return RedirectToAction(nameof(Detay), new { id });
+        }
+
+        var kullanici = new Kullanici { UserName = email, Email = email, AdSoyad = veteriner.AdSoyad };
+        var sonuc = await userManager.CreateAsync(kullanici, sifre);
+        if (!sonuc.Succeeded)
+        {
+            TempData["Hata"] = string.Join(" ", sonuc.Errors.Select(e => e.Description));
+            return RedirectToAction(nameof(Detay), new { id });
+        }
+
+        await userManager.AddToRoleAsync(kullanici, Roller.Veteriner);
+        veteriner.KullaniciId = kullanici.Id;
+        await db.SaveChangesAsync();
+
+        TempData["Mesaj"] = "Hekim için giriş hesabı oluşturuldu.";
+        return RedirectToAction(nameof(Detay), new { id });
     }
 
     [HttpPost]
