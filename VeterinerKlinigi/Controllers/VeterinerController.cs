@@ -20,6 +20,54 @@ public class VeterinerController(ApplicationDbContext db) : Controller
         return View(veterinerler);
     }
 
+    // Hekimin detayı: hizmetleri ve haftalık çalışma saatleri
+    public async Task<IActionResult> Detay(int id)
+    {
+        var veteriner = await db.Veterinerler
+            .Include(v => v.Hizmetler)
+            .Include(v => v.Musaitlikler)
+            .FirstOrDefaultAsync(v => v.Id == id);
+        if (veteriner == null)
+            return NotFound();
+        return View(veteriner);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MusaitlikEkle([Bind("VeterinerId,Gun,BaslangicSaati,BitisSaati")] Musaitlik musaitlik)
+    {
+        // Sunucu tarafı kontrol: bitiş saati başlangıçtan sonra olmalı
+        if (musaitlik.BitisSaati <= musaitlik.BaslangicSaati)
+            TempData["Hata"] = "Bitiş saati başlangıç saatinden sonra olmalıdır.";
+        // Aynı gün için çakışan bir saat aralığı var mı?
+        else if (await db.Musaitlikler.AnyAsync(m => m.VeterinerId == musaitlik.VeterinerId
+                                                  && m.Gun == musaitlik.Gun
+                                                  && m.BaslangicSaati < musaitlik.BitisSaati
+                                                  && musaitlik.BaslangicSaati < m.BitisSaati))
+            TempData["Hata"] = "Bu gün için çakışan bir çalışma saati zaten var.";
+        else
+        {
+            db.Musaitlikler.Add(musaitlik);
+            await db.SaveChangesAsync();
+            TempData["Mesaj"] = "Çalışma saati eklendi.";
+        }
+        return RedirectToAction(nameof(Detay), new { id = musaitlik.VeterinerId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MusaitlikSil(int id)
+    {
+        var musaitlik = await db.Musaitlikler.FindAsync(id);
+        if (musaitlik == null)
+            return NotFound();
+
+        db.Musaitlikler.Remove(musaitlik);
+        await db.SaveChangesAsync();
+        TempData["Mesaj"] = "Çalışma saati silindi.";
+        return RedirectToAction(nameof(Detay), new { id = musaitlik.VeterinerId });
+    }
+
     public async Task<IActionResult> Ekle()
     {
         await HizmetListesiniHazirla();

@@ -25,6 +25,7 @@
                 <td>@v.UzmanlikAlani</td>
                 <td>@string.Join(", ", v.Hizmetler.Select(h => h.Ad))</td>
                 <td class="text-end">
+                    <a asp-action="Detay" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Çalışma Saatleri</a>
                     <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                     <a asp-action="Sil" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                 </td>
