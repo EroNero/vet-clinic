@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.Services;
 
 // Ondalık sayılar ve tarihler bilgisayarın diline göre farklı yorumlanmasın diye
 // (ör. "2,5" / "2.5", Türkçe büyük İ sorunu) sabit (invariant) kültür kullanıyoruz.
@@ -36,6 +37,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
+
+// Servis katmanı (iş kuralları). Scoped: her istek için bir tane oluşturulur.
+builder.Services.AddScoped<AsiServisi>();
 
 builder.Services.AddControllersWithViews();
 

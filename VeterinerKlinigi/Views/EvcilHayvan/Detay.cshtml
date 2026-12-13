@@ -1,6 +1,8 @@
+@using VeterinerKlinigi.Services
 @model EvcilHayvan
 @{
     ViewData["Title"] = Model.Ad;
+    var takvim = (AsiTakvimi)ViewBag.AsiTakvimi;
 }
 
 <h2>@Model.Ad</h2>
@@ -18,3 +20,49 @@
 
 <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
 <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+
+<hr />
+
+@if (takvim.Yaklasan.Count > 0)
+{
+    <div class="alert alert-info">
+        <strong>Yaklaşan aşılar:</strong>
+        @foreach (var a in takvim.Yaklasan)
+        {
+            <div>@a.AsiAdi — @a.SonrakiDozTarihi?.ToString("dd.MM.yyyy")</div>
+        }
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h4>Aşı Kayıtları</h4>
+    <a asp-action="AsiEkle" asp-route-evcilHayvanId="@Model.Id" class="btn btn-sm btn-primary">Aşı Ekle</a>
+</div>
+
+<table class="table table-sm align-middle">
+    <thead>
+        <tr><th>Aşı</th><th>Yapıldığı Tarih</th><th>Sonraki Doz</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var a in takvim.Gecmis)
+        {
+            <tr>
+                <td>@a.AsiAdi</td>
+                <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                <td class="text-end">
+                    <a asp-action="AsiDuzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                    <form asp-action="AsiSil" asp-route-id="@a.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Aşı kaydı silinsin mi?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (takvim.Gecmis.Count == 0)
+{
+    <p class="text-muted">Henüz aşı kaydı yok.</p>
+}
