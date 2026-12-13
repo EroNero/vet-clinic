@@ -1,0 +1,50 @@
+@model List<EvcilHayvan>
+@{
+    var admin = User.IsInRole(Roller.Admin);
+    ViewData["Title"] = admin ? "Evcil Hayvanlar" : "Hayvanlarım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@ViewData["Title"]</h2>
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <a asp-action="Ekle" class="btn btn-primary">Yeni Hayvan</a>
+    }
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Adı</th>
+            <th>Türü</th>
+            <th>Irkı</th>
+            <th>Doğum Tarihi</th>
+            <th>Kilo (kg)</th>
+            @if (admin) { <th>Sahibi</th> }
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td>@h.Ad</td>
+                <td>@h.Tur</td>
+                <td>@h.Irk</td>
+                <td>@h.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                <td>@h.Kilo</td>
+                @if (admin) { <td>@h.Sahip?.AdSoyad</td> }
+                <td class="text-end">
+                    <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Detay / Aşılar</a>
+                    <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                    <a asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz kayıtlı hayvan yok.</p>
+}
