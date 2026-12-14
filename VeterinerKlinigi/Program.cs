@@ -40,6 +40,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Servis katmanı (iş kuralları). Scoped: her istek için bir tane oluşturulur.
 builder.Services.AddScoped<AsiServisi>();
+builder.Services.AddScoped<RandevuServisi>();
 
 builder.Services.AddControllersWithViews();
 
