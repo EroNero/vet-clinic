@@ -1,0 +1,76 @@
+@model RandevuAlViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<h2>Randevu Al</h2>
+
+@if (Model.Hayvanlar.Count == 0)
+{
+    <div class="alert alert-warning">
+        Randevu almak için önce bir evcil hayvan eklemelisiniz.
+        <a asp-controller="EvcilHayvan" asp-action="Ekle">Hayvan ekle</a>
+    </div>
+    return;
+}
+
+@* 1. adım: seçim formu (GET ile gönderilir, sonuçlar aynı sayfada listelenir) *@
+<form asp-action="Al" method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-md-3">
+        <label class="form-label">Evcil Hayvan</label>
+        <select name="evcilHayvanId" class="form-select" required>
+            @foreach (var h in Model.Hayvanlar)
+            {
+                <option value="@h.Id" selected="@(h.Id == Model.EvcilHayvanId)">@h.Ad (@h.Tur)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Hizmet</label>
+        <select name="hizmetId" class="form-select" required>
+            @foreach (var h in Model.Hizmetler)
+            {
+                <option value="@h.Id" selected="@(h.Id == Model.HizmetId)">@h.Ad — @h.SureDakika dk, @h.Ucret.ToString("0") TL</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Tarih</label>
+        <input type="date" name="tarih" class="form-control" value="@Model.Tarih?.ToString("yyyy-MM-dd")"
+               min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Uygun Saatleri Göster</button>
+    </div>
+</form>
+
+@* 2. adım: uygun saatler. Her saat ayrı bir POST formu. *@
+@if (Model.UygunSaatler != null)
+{
+    @if (Model.UygunSaatler.Count == 0)
+    {
+        <div class="alert alert-secondary">Bu tarihte seçilen hizmet için boş saat yok. Başka bir gün deneyin.</div>
+    }
+    else
+    {
+        <h5>Uygun Saatler</h5>
+        @foreach (var grup in Model.UygunSaatler.GroupBy(s => s.VeterinerAdi))
+        {
+            <div class="mb-3">
+                <strong>@grup.Key</strong>
+                <div class="d-flex flex-wrap gap-2 mt-1">
+                    @foreach (var s in grup)
+                    {
+                        <form asp-action="Al" method="post">
+                            <input type="hidden" name="evcilHayvanId" value="@Model.EvcilHayvanId" />
+                            <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
+                            <input type="hidden" name="veterinerId" value="@s.VeterinerId" />
+                            <input type="hidden" name="baslangic" value="@s.Baslangic.ToString("yyyy-MM-ddTHH:mm:ss")" />
+                            <button type="submit" class="btn btn-outline-success btn-sm">@s.Baslangic.ToString("HH:mm")</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    }
+}

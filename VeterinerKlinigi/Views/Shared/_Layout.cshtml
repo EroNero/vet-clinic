@@ -38,11 +38,26 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlar</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Randevu" asp-action="Index">Randevular</a>
+                            </li>
                         }
                         @if (User.IsInRole(Roller.Uye))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Randevu" asp-action="Al">Randevu Al</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Randevu" asp-action="Index">Randevularım</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Randevu" asp-action="Index">Randevularım</a>
                             </li>
                         }
                     </ul>

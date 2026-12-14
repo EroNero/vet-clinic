@@ -1,0 +1,17 @@
+@model RandevuDurumu
+@* Randevu durumunu renkli rozet olarak gösterir *@
+@switch (Model)
+{
+    case RandevuDurumu.Bekliyor:
+        <span class="badge bg-warning text-dark">Bekliyor</span>
+        break;
+    case RandevuDurumu.Onaylandi:
+        <span class="badge bg-success">Onaylandı</span>
+        break;
+    case RandevuDurumu.Reddedildi:
+        <span class="badge bg-danger">Reddedildi</span>
+        break;
+    case RandevuDurumu.Tamamlandi:
+        <span class="badge bg-secondary">Tamamlandı</span>
+        break;
+}
