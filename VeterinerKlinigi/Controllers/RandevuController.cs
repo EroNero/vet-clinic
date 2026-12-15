@@ -73,6 +73,51 @@ public class RandevuController(ApplicationDbContext db, RandevuServisi randevuSe
         return RedirectToAction(nameof(Index));
     }
 
+    // Veteriner (kendi randevusu) veya Admin, bekleyen randevuyu onaylar.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Veteriner + "," + Roller.Admin)]
+    public Task<IActionResult> Onayla(int id) => DurumDegistir(id, RandevuDurumu.Onaylandi, "Randevu onaylandı.");
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Veteriner + "," + Roller.Admin)]
+    public Task<IActionResult> Reddet(int id) => DurumDegistir(id, RandevuDurumu.Reddedildi, "Randevu reddedildi.");
+
+    // Sadece "Bekliyor" durumundaki randevu onaylanabilir/reddedilebilir.
+    private async Task<IActionResult> DurumDegistir(int id, RandevuDurumu yeniDurum, string mesaj)
+    {
+        var randevu = await ErisilebilirRandevular().FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu == null)
+            return NotFound();
+        if (randevu.Durum != RandevuDurumu.Bekliyor)
+        {
+            TempData["Hata"] = "Sadece onay bekleyen randevuların durumu değiştirilebilir.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        randevu.Durum = yeniDurum;
+        await db.SaveChangesAsync();
+        TempData["Mesaj"] = mesaj;
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Admin herhangi bir randevuyu silebilir.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin)]
+    public async Task<IActionResult> Sil(int id)
+    {
+        var randevu = await db.Randevular.FindAsync(id);
+        if (randevu == null)
+            return NotFound();
+
+        db.Randevular.Remove(randevu);
+        await db.SaveChangesAsync();
+        TempData["Mesaj"] = "Randevu silindi.";
+        return RedirectToAction(nameof(Index));
+    }
+
     // Üye, henüz onaylanmamış randevusunu iptal edebilir (kayıt silinir).
     [HttpPost]
     [ValidateAntiForgeryToken]

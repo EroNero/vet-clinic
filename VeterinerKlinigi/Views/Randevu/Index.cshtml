@@ -34,6 +34,22 @@
                 <td>@r.Ucret.ToString("0.00") TL</td>
                 <td><partial name="_DurumRozeti" model="r.Durum" /></td>
                 <td class="text-end">
+                    @if ((User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin)) && r.Durum == RandevuDurumu.Bekliyor)
+                    {
+                        <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                        </form>
+                        <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                        </form>
+                    }
+                    @if (User.IsInRole(Roller.Admin))
+                    {
+                        <form asp-action="Sil" asp-route-id="@r.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Randevu silinsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Sil</button>
+                        </form>
+                    }
                     @if (User.IsInRole(Roller.Uye) && r.Durum == RandevuDurumu.Bekliyor)
                     {
                         <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="d-inline"
