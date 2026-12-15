@@ -44,6 +44,14 @@ public class EvcilHayvanController(ApplicationDbContext db, AsiServisi asiServis
             return NotFound();
 
         ViewBag.AsiTakvimi = await asiServisi.TakvimGetirAsync(id);
+
+        // Muayene geçmişi: tamamlanmış randevular ve hekim notları
+        ViewBag.MuayeneGecmisi = await db.Randevular
+            .Include(r => r.Veteriner)
+            .Include(r => r.Hizmet)
+            .Where(r => r.EvcilHayvanId == id && r.Durum == RandevuDurumu.Tamamlandi)
+            .OrderByDescending(r => r.Baslangic)
+            .ToListAsync();
         return View(hayvan);
     }
 

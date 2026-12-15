@@ -66,3 +66,23 @@
 {
     <p class="text-muted">Henüz aşı kaydı yok.</p>
 }
+
+<h4 class="mt-4">Muayene Geçmişi</h4>
+@{
+    var muayeneler = (List<Randevu>)ViewBag.MuayeneGecmisi;
+}
+@if (muayeneler.Count == 0)
+{
+    <p class="text-muted">Henüz tamamlanmış muayene yok.</p>
+}
+@foreach (var m in muayeneler)
+{
+    <div class="card mb-2">
+        <div class="card-body py-2">
+            <div class="small text-muted">
+                @m.Baslangic.ToString("dd.MM.yyyy HH:mm") — @m.Hizmet?.Ad — @m.Veteriner?.AdSoyad
+            </div>
+            <div>@m.MuayeneNotu</div>
+        </div>
+    </div>
+}

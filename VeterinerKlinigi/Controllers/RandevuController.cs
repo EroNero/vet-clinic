@@ -102,6 +102,56 @@ public class RandevuController(ApplicationDbContext db, RandevuServisi randevuSe
         return RedirectToAction(nameof(Index));
     }
 
+    // Hekim, onaylanmış randevu için muayene notu girer; randevu "Tamamlandı" olur.
+    // Tamamlanmış randevunun notu da sonradan düzenlenebilir.
+    [Authorize(Roles = Roller.Veteriner)]
+    public async Task<IActionResult> MuayeneNotu(int id)
+    {
+        var randevu = await ErisilebilirRandevular().FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu == null)
+            return NotFound();
+        if (randevu.Durum != RandevuDurumu.Onaylandi && randevu.Durum != RandevuDurumu.Tamamlandi)
+        {
+            TempData["Hata"] = "Muayene notu sadece onaylanmış randevulara girilebilir.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(new MuayeneNotuViewModel
+        {
+            RandevuId = randevu.Id,
+            MuayeneNotu = randevu.MuayeneNotu ?? "",
+            HayvanAdi = randevu.EvcilHayvan?.Ad,
+            HizmetAdi = randevu.Hizmet?.Ad,
+            Baslangic = randevu.Baslangic
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Veteriner)]
+    public async Task<IActionResult> MuayeneNotu(MuayeneNotuViewModel model)
+    {
+        var randevu = await ErisilebilirRandevular().FirstOrDefaultAsync(r => r.Id == model.RandevuId);
+        if (randevu == null)
+            return NotFound();
+        if (randevu.Durum != RandevuDurumu.Onaylandi && randevu.Durum != RandevuDurumu.Tamamlandi)
+            return BadRequest();
+
+        if (!ModelState.IsValid)
+        {
+            model.HayvanAdi = randevu.EvcilHayvan?.Ad;
+            model.HizmetAdi = randevu.Hizmet?.Ad;
+            model.Baslangic = randevu.Baslangic;
+            return View(model);
+        }
+
+        randevu.MuayeneNotu = model.MuayeneNotu;
+        randevu.Durum = RandevuDurumu.Tamamlandi;
+        await db.SaveChangesAsync();
+        TempData["Mesaj"] = "Muayene notu kaydedildi, randevu tamamlandı.";
+        return RedirectToAction(nameof(Index));
+    }
+
     // Admin herhangi bir randevuyu silebilir.
     [HttpPost]
     [ValidateAntiForgeryToken]
