@@ -2,13 +2,71 @@
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center mt-4">
-    <h1 class="display-5">Veteriner Kliniği</h1>
-    <p class="lead">Evcil dostlarınız için randevu ve sağlık takibi.</p>
+<div class="p-5 mb-4 bg-light rounded-3 text-center">
+    <h1 class="display-5 fw-bold">Veteriner Kliniği</h1>
+    <p class="lead">Evcil dostlarınız için online randevu, aşı takibi ve muayene geçmişi.</p>
 
     @if (User.Identity?.IsAuthenticated != true)
     {
-        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-primary">Giriş Yap</a>
-        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-primary">Kayıt Ol</a>
+        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-primary btn-lg">Hemen Kayıt Ol</a>
+        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-primary btn-lg">Giriş Yap</a>
+    }
+</div>
+
+@* Rolüne göre kısayollar *@
+<div class="row g-3">
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Hayvanlarım</h5>
+                    <p class="card-text">Evcil hayvanlarınızı ve aşı kayıtlarını yönetin.</p>
+                    <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-primary">Git</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Randevu Al</h5>
+                    <p class="card-text">Hizmet ve tarih seçin, uygun hekim ve saatleri görün.</p>
+                    <a asp-controller="Randevu" asp-action="Al" class="btn btn-outline-primary">Git</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Randevularım</h5>
+                    <p class="card-text">Randevularınızın durumunu ve muayene notlarını takip edin.</p>
+                    <a asp-controller="Randevu" asp-action="Index" class="btn btn-outline-primary">Git</a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (User.IsInRole(Roller.Veteriner))
+    {
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Randevularım</h5>
+                    <p class="card-text">Bekleyen randevuları onaylayın, muayene notu girin.</p>
+                    <a asp-controller="Randevu" asp-action="Index" class="btn btn-outline-primary">Git</a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (User.IsInRole(Roller.Admin))
+    {
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Admin Paneli</h5>
+                    <p class="card-text">Hizmetleri, hekimleri ve randevuları yönetin.</p>
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-primary">Git</a>
+                </div>
+            </div>
+        </div>
     }
 </div>
