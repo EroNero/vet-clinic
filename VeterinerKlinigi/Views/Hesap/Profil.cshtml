@@ -1,0 +1,47 @@
+@model Kullanici
+@{
+    ViewData["Title"] = "Profil";
+    var roller = (IList<string>)ViewBag.Roller;
+}
+
+<h2>Profil</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Ad Soyad</dt>
+    <dd class="col-sm-9">@Model.AdSoyad</dd>
+    <dt class="col-sm-3">E-posta</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Rol</dt>
+    <dd class="col-sm-9">@string.Join(", ", roller)</dd>
+</dl>
+
+<hr />
+
+<h4>Yapay Zekâ Asistanı (MCP) / API Erişim Anahtarı</h4>
+<p class="text-muted">
+    Bu anahtarla bir yapay zekâ asistanı (Claude Desktop, VS Code, MCP Inspector) veya bir API istemcisi
+    <strong>sizin adınıza</strong> ve sadece sizin verilerinize erişebilir. Anahtarı kimseyle paylaşmayın.
+</p>
+
+@if (Model.McpAnahtari != null)
+{
+    <div class="mb-3">
+        <label class="form-label">Anahtarınız</label>
+        <input type="text" class="form-control font-monospace" value="@Model.McpAnahtari" readonly onclick="this.select()" />
+    </div>
+    <p class="small">
+        MCP adresi: <code>@($"{Context.Request.Scheme}://{Context.Request.Host}/mcp")</code><br />
+        İstek başlığı: <code>Authorization: Bearer &lt;anahtarınız&gt;</code>
+    </p>
+}
+else
+{
+    <p>Henüz bir anahtarınız yok.</p>
+}
+
+<form asp-action="AnahtarOlustur" method="post"
+      onsubmit="return @(Model.McpAnahtari == null ? "true" : "confirm('Eski anahtar geçersiz olacak. Devam edilsin mi?')");">
+    <button type="submit" class="btn btn-primary">
+        @(Model.McpAnahtari == null ? "Anahtar Oluştur" : "Yeni Anahtar Oluştur")
+    </button>
+</form>

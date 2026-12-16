@@ -87,6 +87,29 @@ else
 app.UseRouting();
 
 app.UseAuthentication(); // Kim olduğunu belirle (cookie'den)
+
+// Cookie yoksa "Authorization: Bearer <anahtar>" başlığına bak (MCP ve API istemcileri için).
+// Anahtar bir kullanıcıya aitse, istek o kullanıcı (ve rolleri) adına yapılmış sayılır.
+app.Use(async (context, next) =>
+{
+    var baslik = context.Request.Headers.Authorization.ToString();
+    if (context.User.Identity?.IsAuthenticated != true && baslik.StartsWith("Bearer "))
+    {
+        var anahtar = baslik.Substring("Bearer ".Length).Trim();
+        if (anahtar.Length > 0)
+        {
+            var db = context.RequestServices.GetRequiredService<ApplicationDbContext>();
+            var kullanici = await db.Users.FirstOrDefaultAsync(u => u.McpAnahtari == anahtar);
+            if (kullanici != null)
+            {
+                var signInManager = context.RequestServices.GetRequiredService<SignInManager<Kullanici>>();
+                context.User = await signInManager.CreateUserPrincipalAsync(kullanici);
+            }
+        }
+    }
+    await next();
+});
+
 app.UseAuthorization();  // Yetkisi var mı kontrol et
 
 app.MapStaticAssets();

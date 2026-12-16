@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinigi.Models;
@@ -81,6 +83,36 @@ public class HesapController(UserManager<Kullanici> userManager, SignInManager<K
     {
         await signInManager.SignOutAsync();
         return RedirectToAction("Index", "Home");
+    }
+
+    // Profil: kullanıcı bilgileri ve MCP/API erişim anahtarı
+    [Authorize]
+    public async Task<IActionResult> Profil()
+    {
+        var kullanici = await userManager.GetUserAsync(User);
+        if (kullanici == null)
+            return NotFound();
+
+        ViewBag.Roller = await userManager.GetRolesAsync(kullanici);
+        return View(kullanici);
+    }
+
+    // Yeni rastgele anahtar üretir (eskisi geçersiz olur).
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> AnahtarOlustur()
+    {
+        var kullanici = await userManager.GetUserAsync(User);
+        if (kullanici == null)
+            return NotFound();
+
+        // Kriptografik olarak güvenli 32 baytlık rastgele değer -> 64 karakterlik metin
+        kullanici.McpAnahtari = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        await userManager.UpdateAsync(kullanici);
+
+        TempData["Mesaj"] = "Yeni erişim anahtarı oluşturuldu.";
+        return RedirectToAction(nameof(Profil));
     }
 
     // Yetkisi olmayan bir sayfaya girmeye çalışan kullanıcı buraya yönlenir.
