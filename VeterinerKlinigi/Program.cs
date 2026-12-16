@@ -37,11 +37,11 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 
-    // API isteklerinde giriş sayfasına yönlendirmek yerine doğru HTTP kodunu dön:
+    // API ve MCP isteklerinde giriş sayfasına yönlendirmek yerine doğru HTTP kodunu dön:
     // 401 = giriş yapılmamış, 403 = yetkisi yok
     options.Events.OnRedirectToLogin = context =>
     {
-        if (context.Request.Path.StartsWithSegments("/api"))
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         else
             context.Response.Redirect(context.RedirectUri);
@@ -49,7 +49,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
     options.Events.OnRedirectToAccessDenied = context =>
     {
-        if (context.Request.Path.StartsWithSegments("/api"))
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
         else
             context.Response.Redirect(context.RedirectUri);
@@ -62,6 +62,13 @@ builder.Services.AddScoped<AsiServisi>();
 builder.Services.AddScoped<RandevuServisi>();
 
 builder.Services.AddControllersWithViews();
+
+// MCP sunucusu: yapay zekâ asistanlarının çağırabileceği araçlar (Mcp/KlinikAraclari.cs).
+// Stateless: her istek bağımsızdır, sunucu oturum tutmaz.
+builder.Services.AddHttpContextAccessor(); // araçların, isteği yapan kullanıcıyı bilmesi için
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithToolsFromAssembly();
 
 var app = builder.Build();
 
@@ -113,6 +120,9 @@ app.Use(async (context, next) =>
 app.UseAuthorization();  // Yetkisi var mı kontrol et
 
 app.MapStaticAssets();
+
+// MCP ucu: /mcp. RequireAuthorization: geçerli bir anahtar olmadan çağrılamaz (401).
+app.MapMcp("/mcp").RequireAuthorization();
 
 app.MapControllerRoute(
     name: "default",
