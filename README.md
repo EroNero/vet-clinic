@@ -1,7 +1,7 @@
 # Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
 - **Öğrenci Numarası:** b241210003
-- **Adı Soyadı:** Eren K.
+- **Adı Soyadı:** Eren Kısacık.
 - **Ders Grubu:** 1B
 - **GitHub:** https://github.com/EroNero/vet-clinic
 
