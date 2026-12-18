@@ -149,14 +149,12 @@ erDiagram
 
 ## 4. Ekran Görüntüleri
 
-<!-- Ekran görüntülerini docs/ekran-goruntuleri klasörüne aşağıdaki adlarla kaydedin -->
-
 | | |
 |---|---|
-| **Ana sayfa** ![Ana sayfa](docs/ekran-goruntuleri/01-ana-sayfa.png) | **Admin paneli** ![Admin paneli](docs/ekran-goruntuleri/02-admin-paneli.png) |
-| **Veteriner ve çalışma saatleri** ![Veteriner](docs/ekran-goruntuleri/03-veteriner-detay.png) | **Evcil hayvan ve aşı kayıtları** ![Evcil hayvan](docs/ekran-goruntuleri/04-hayvan-detay.png) |
-| **Randevu alma (uygun saatler)** ![Randevu al](docs/ekran-goruntuleri/05-randevu-al.png) | **Çakışma uyarısı** ![Çakışma](docs/ekran-goruntuleri/06-cakisma.png) |
-| **Veteriner randevu onayı** ![Onay](docs/ekran-goruntuleri/07-veteriner-onay.png) | **Form doğrulama** ![Validation](docs/ekran-goruntuleri/08-validation.png) |
+| **Ana sayfa**<br>![Ana sayfa](docs/ekran-goruntuleri/01-ana-sayfa.png) | **Admin paneli**<br>![Admin paneli](docs/ekran-goruntuleri/02-admin-paneli.png) |
+| **Veteriner ve çalışma saatleri**<br>![Veteriner](docs/ekran-goruntuleri/03-veteriner-detay.png) | **Evcil hayvan ve aşı kayıtları**<br>![Evcil hayvan](docs/ekran-goruntuleri/04-hayvan-detay.png) |
+| **Randevu alma (uygun saatler)**<br>![Randevu al](docs/ekran-goruntuleri/05-randevu-al.png) | **Çakışma uyarısı**<br>![Çakışma](docs/ekran-goruntuleri/06-cakisma.png) |
+| **Veteriner randevu onayı**<br>![Onay](docs/ekran-goruntuleri/07-veteriner-onay.png) | **Form doğrulama**<br>![Validation](docs/ekran-goruntuleri/08-validation.png) |
 
 ## 5. REST API
 
